@@ -48,6 +48,7 @@ class TvOffService : AccessibilityService() {
     private var launchers: Set<String> = emptySet()
 
     /** Aplikacija koja je trenutno na ekranu. */
+    @Volatile
     private var fgPkg: String? = null
     private var lastTick = 0L
 
@@ -102,10 +103,14 @@ class TvOffService : AccessibilityService() {
         } else {
             registerReceiver(screenReceiver, f)
         }
+        remote?.stop()
+        remote = RemoteServer(this).also { it.start() }
     }
 
     override fun onDestroy() {
         instance = null
+        remote?.stop()
+        remote = null
         runCatching { unregisterReceiver(screenReceiver) }
         handler.removeCallbacksAndMessages(null)
         timer?.cancel()
@@ -156,6 +161,41 @@ class TvOffService : AccessibilityService() {
     private fun appName(pkg: String): String = runCatching {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
+
+    // ------------------------------------------------------------------
+    // Za daljinski (telefon)
+    // ------------------------------------------------------------------
+
+    private var remote: RemoteServer? = null
+
+    fun foreground(): String? = fgPkg
+
+    fun isHome(pkg: String): Boolean = pkg in launchers
+
+    fun isScreenOn(): Boolean = pm.isInteractive
+
+    fun appLabel(pkg: String): String = appName(pkg)
+
+    /** Izvrši na glavnoj niti i sačekaj (najviše 3 s). */
+    fun onMain(block: () -> Unit) {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        handler.post {
+            try { block() } finally { latch.countDown() }
+        }
+        latch.await(3, java.util.concurrent.TimeUnit.SECONDS)
+    }
+
+    /** Zatvori aplikaciju na zahtev sa telefona (Home), opciono uz blokadu do kraja dana. */
+    fun closeFromRemote(pkg: String, block: Boolean) {
+        EventLog.add("Daljinski: zatvori $pkg" + if (block) " i blokiraj danas" else "")
+        resumeWindowUntil = 0L
+        handler.removeCallbacks(resumeRunnable)
+        timer?.cancel()
+        timer = null
+        removeCountdown()
+        goHome()
+        if (block) blockLimit(pkg)
+    }
 
     // ------------------------------------------------------------------
     // Pokretanje aplikacija: zaključavanje i limiti
@@ -236,6 +276,17 @@ class TvOffService : AccessibilityService() {
     private fun blockLimit(pkg: String) {
         val name = appName(pkg)
         val mins = Limits.get(this, pkg)
+        if (Limits.isBlockedToday(this, pkg)) {
+            showBlock(
+                title = getString(R.string.remote_block_title, name),
+                descPin = getString(R.string.remote_block_desc),
+                descNoPin = getString(R.string.remote_block_desc_nopin),
+            ) {
+                Limits.unlock(this, pkg)
+                Toast.makeText(this, getString(R.string.limit_unlocked, name), Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         showBlock(
             title = getString(R.string.limit_block_title, name),
             descPin = getString(R.string.limit_block_desc, mins),

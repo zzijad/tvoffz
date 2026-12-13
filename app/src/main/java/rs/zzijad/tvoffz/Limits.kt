@@ -47,11 +47,29 @@ object Limits {
 
     fun unlock(c: Context, pkg: String) {
         today(c)
-        up(c).edit().putBoolean("x:$pkg", true).apply()
+        up(c).edit().putBoolean("x:$pkg", true).remove("b:$pkg").apply()
+    }
+
+    /** Blokirano sa telefona do kraja dana. */
+    fun isBlockedToday(c: Context, pkg: String): Boolean {
+        today(c)
+        return up(c).getBoolean("b:$pkg", false)
+    }
+
+    fun blockToday(c: Context, pkg: String) {
+        today(c)
+        up(c).edit().putBoolean("b:$pkg", true).remove("x:$pkg").apply()
+    }
+
+    /** Aplikacije blokirane danas sa telefona. */
+    fun blockedToday(c: Context): List<String> {
+        today(c)
+        return up(c).all.filter { it.key.startsWith("b:") && it.value == true }.map { it.key.substring(2) }
     }
 
     /** Sekunde preostale danas, ili null ako aplikacija nema limit (ili je otključana). */
     fun leftSec(c: Context, pkg: String): Int? {
+        if (isBlockedToday(c, pkg)) return 0
         val lim = get(c, pkg)
         if (lim <= 0 || isUnlocked(c, pkg)) return null
         return lim * 60 - usedSec(c, pkg)

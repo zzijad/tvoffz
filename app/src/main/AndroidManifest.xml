@@ -9,6 +9,8 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Server za TVOffZ Remote na kućnoj mreži. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Da servis zna koji je launcher (Home ekran) na boxu. -->
     <queries>

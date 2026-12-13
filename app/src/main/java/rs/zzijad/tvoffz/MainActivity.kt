@@ -239,6 +239,9 @@ class MainActivity : Activity() {
         val hasPin = Prefs.hasPin(this)
         tvPinHint.visibility = if (!noLock && !hasPin) View.VISIBLE else View.GONE
         btnPin.setText(if (hasPin) R.string.pin_change else R.string.pin_set)
+        val ip = RemoteServer.localIp()
+        findViewById<TextView>(R.id.tvRemote).text =
+            if (ip != null) getString(R.string.remote_info, ip) else getString(R.string.remote_info_none)
         btnPinSleep.isActivated = cfg.pinToSleep
         btnPinSleep.setText(if (cfg.pinToSleep) R.string.on else R.string.off)
         btnResume.isActivated = cfg.resumeLast

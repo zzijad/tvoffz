@@ -153,6 +153,14 @@
                     android:textColor="@color/accent"
                     android:textSize="14sp"
                     android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvRemote"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <View

@@ -13,7 +13,7 @@ def esc(s: str) -> str:
 
 failed = []
 total = 0
-for f in glob.glob("app/build/test-results/**/*.xml", recursive=True):
+for f in glob.glob("*/build/test-results/**/*.xml", recursive=True):
     root = ET.parse(f).getroot()
     for tc in root.iter("testcase"):
         total += 1
@@ -30,7 +30,7 @@ else:
 
 lint_errors = []
 lint_warnings = []
-for f in glob.glob("app/build/reports/lint-results*.xml"):
+for f in glob.glob("*/build/reports/lint-results*.xml"):
     for issue in ET.parse(f).getroot().iter("issue"):
         loc = issue.find("location")
         where = ""
