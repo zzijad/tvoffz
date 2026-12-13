@@ -43,3 +43,14 @@ adb shell settings put secure accessibility_enabled 1
 
 GitHub Actions na svaki push na `main` napravi APK i objavi ga kao novi Release (`v1.0.N`).
 APK je potpisan ključem `app/debug.keystore` iz repoa, pa se nova verzija uvek instalira preko stare.
+
+## TVOffZ Remote (telefon)
+
+Aplikacija za Android telefon kojom se TVOffZ na boxu kontroliše preko kućne Wi-Fi mreže.
+
+- Instalacija na telefonu: `github.com/zzijad/tvoffz/releases/latest/download/TVOffZ-Remote.apk`
+- Na boxu mora biti postavljen PIN u TVOffZ-u. Telefon sam pronađe box na mreži (ili se unese IP adresa
+  koja piše na glavnom ekranu TVOffZ-a) i upari se tim PIN-om.
+- Može: videti šta je otvoreno na TV-u, **Zatvori** (izlaz na Home), **Blokiraj danas** (zatvori i ne može
+  da se otvori do ponoći), **Ugasi box**, menjati raspored, zaštitu i dnevne limite.
+- Box mora biti upaljen; kad je u standby-u, nije dostupan sa telefona.
